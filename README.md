@@ -29,9 +29,9 @@ Due regolatori lavorano in parallelo e vince il comando più basso (override *lo
 | Regolatore | Ingresso | Compito | Saturazione |
 | --- | --- | --- | --- |
 | PI di velocità | errore di velocità | coppia per seguire il profilo di marcia | ±10 000 N·m |
-| PI anti-slittamento | errore di slip, riferimento s_ref = 0,05 | coppia massima compatibile con l'aderenza | ±4 000 N·m |
+| PID anti-slittamento | errore di slip, riferimento s_ref = 0,05 | coppia massima compatibile con l'aderenza | ±4 000 N·m |
 
-Coppia applicata = segno(u_vel) · min(|u_vel|, u_slip). Entrambi i regolatori hanno anti-windup a back-calculation. Il regolatore anti-slittamento è un PID con guadagno derivativo nullo, quindi lavora come PI.
+Coppia applicata = segno(u_vel) · min(|u_vel|, u_slip). Entrambi i regolatori hanno anti-windup a back-calculation. Il regolatore anti-slittamento è un PID: con la taratura finale il guadagno derivativo è nullo (Kd = 0).
 
 ![Controllo di trazione](img/Controllore.png)
 
