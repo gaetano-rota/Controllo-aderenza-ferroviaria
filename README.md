@@ -1,18 +1,32 @@
 # Controllo dell'aderenza ruota–rotaia in MATLAB/Simulink
 
+## Summary
+
+Simulink model of a railway traction drive with anti-slip control, developed for my bachelor's thesis in Automation Engineering (University of Naples Federico II, 2026). If the wheel torque exceeds the available adhesion, the wheel slips and traction is lost.
+
+The model includes a multi-mass drivetrain (motor, gearbox and wheelset, with torsional stiffness and damping), a nonlinear adhesion curve μ(s) and the longitudinal dynamics of the vehicle.
+
+Two controllers run in parallel: a PI speed controller and a PID anti-slip controller on the slip error (s_ref = 0.05, Kd = 0 in the final tuning). The lower torque command wins.
+
+With step and ramp speed profiles (tests T1 and T2), the slip stays below about 0.01 and the speed follows the reference without overshoot. After a sudden adhesion drop to 0.5% of the nominal value (T3), the slip rises to about 0.9 for about 75 s before returning to 0.05, because the non-selected controller winds up.
+
+Known limits: no running resistance, one axle for the whole vehicle, constant controller gains. The rest of this page is in Italian.
+
+---
+
 Modello Simulink della trazione ferroviaria con controllo anti-slittamento, sviluppato per la tesi di laurea triennale in Ingegneria dell'Automazione (Università di Napoli Federico II, 2026; relatore prof. Giammaria De Tommasi).
 
 ## Il problema
 
-Una ruota motrice trasmette forza al binario solo finché resta entro l'aderenza disponibile. Il coefficiente di aderenza μ cresce con lo slittamento s fino a un massimo, poi diminuisce: oltre il picco, più coppia significa più pattinamento e meno trazione. Pioggia, foglie o sporco sulla rotaia possono ridurre l'aderenza da un momento all'altro.
+Una ruota motrice trasmette forza al binario solo finché resta entro l'aderenza disponibile. Il coefficiente di aderenza μ cresce con lo slittamento s fino a un massimo, poi diminuisce: oltre il picco, più coppia significa più slittamento e meno trazione. Pioggia, foglie o sporco sulla rotaia possono ridurre l'aderenza da un momento all'altro.
 
-L'obiettivo del controllo è tenere lo slittamento vicino al valore utile, limitando la coppia quando la ruota inizia a pattinare.
+L'obiettivo del controllo è tenere lo slittamento vicino al valore utile, limitando la coppia quando la ruota inizia a slittare.
 
 ![Curva di aderenza](img/Curva_di_aderenza.png)
 
 ## Il modello
 
-- **Trasmissione** a più masse (motore, riduttore, attuatore) con rigidezze e smorzamenti torsionali
+- **Trasmissione** a più masse (motore, riduttore e sala, collegati da alberi elastici) con rigidezze e smorzamenti torsionali
 - **Slittamento normalizzato**: s = (r·ω − v) / max(r·ω, v)
 - **Curva di aderenza** μ(s) in tabella, con picco μ = 0,16 a s = 0,05
 - **Dinamica longitudinale** di un veicolo da 20 t
@@ -81,7 +95,7 @@ Il calo allo 0,5% è volutamente estremo: rappresenta un caso limite, con aderen
 ## Come eseguire il modello
 
 1. MATLAB/Simulink R2026a o successivo.
-2. Eseguire `Parametri_finali.m` per caricare i parametri.
+2. Eseguire `Parametri_finali.m` per caricare i parametri (ogni parametro è commentato con significato e unità di misura).
 3. Aprire `Modello_Antislittamento_Finale.slx`.
 4. Nel sottosistema `Controllo_Trazione`, con gli interruttori manuali (doppio clic), scegliere il profilo (gradino o rampa) e attivare o escludere l'anti-slittamento. Nel sottosistema `Aderenza_Ruota_Rotaia` attivare il calo di aderenza.
 5. Avviare la simulazione e aprire gli scope `Confronto_Velocità` e `Confronto_Slip`.
